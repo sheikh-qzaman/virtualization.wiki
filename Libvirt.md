@@ -2,7 +2,27 @@ Welcome to the virtualization wiki!
 ### Using qemu-kvm with Libvirt
 * The pty will can be seen from /var/log/libvirt/qemu/<vm-name>.log
 * To enable serial console add "console=ttyS0" to grub.
+
+## DPDK vhost-user port
+```
+<domain type='kvm' xmlns:qemu='http://libvirt.org/schemas/domain/qemu/1.0'>
+<qemu:commandline>
+    <qemu:arg value='-numa'/>
+    <qemu:arg value='node,memdev=mem'/>
+    <qemu:arg value='-mem-prealloc'/>
+    <qemu:arg value='-object'/>
+    <qemu:arg value='memory-backend-file,id=mem,size=4096M,mem-path=/dev/hugepages,share=on'/>
+    <qemu:arg value='-chardev'/>
+    <qemu:arg value='socket,id=char1,path=/run/openvswitch/svc1'/>
+    <qemu:arg value='-netdev'/>
+    <qemu:arg value='type=vhost-user,id=mynet1,chardev=char1,vhostforce'/>
+    <qemu:arg value='-device'/>
+    <qemu:arg value='virtio-net-pci,mac=00:00:00:00:00:01,netdev=mynet1'/>
+  </qemu:commandline>
+</domain>
+```
 ### Sample ISRv domain xml
+Service Chaining: wan dpdk - svc dpdk - wan dpdk
 ```
 <domain type='kvm' xmlns:qemu='http://libvirt.org/schemas/domain/qemu/1.0'>
   <name>r1</name>
